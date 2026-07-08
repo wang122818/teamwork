@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>智能问答 · 神州信息新员工指南</title>
+<style>
+  /* ═══════════════════════ 基础 ═══════════════════════ */
+  :root {
+    --primary: #4f7cff;
+    --primary-dark: #3a5fd9;
+    --primary-light: #eef2ff;
+    --primary-glow: rgba(79, 124, 255, .25);
+    --orange: #f59e0b;
+    --orange-light: #fffbeb;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --text-secondary: #64748b;
+    --text-muted: #94a3b8;
+    --border: #e2e8f0;
+    --shadow: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+    --shadow-lg: 0 10px 40px rgba(0,0,0,.08), 0 2px 8px rgba(0,0,0,.04);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-full: 999px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+      "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background: var(--bg);
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--text-muted); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-secondary); }
+
+  /* ═══════════════════════ 顶部栏 ═══════════════════════ */
+  .header {
+    position: relative;
+    background: linear-gradient(135deg, #1e293b 0%, #334155 50%, #1e293b 100%);
+    color: #fff;
+    padding: 18px 20px 16px;
+    text-align: center;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at 30% 50%, rgba(79,124,255,.12) 0%, transparent 60%),
+                radial-gradient(circle at 70% 50%, rgba(245,158,11,.08) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .header-content { position: relative; z-index: 1; }
+  .header h1 {
+    font-size: 19px; font-weight: 700;
+    letter-spacing: .3px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .header h1 .logo {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px;
+    background: rgba(255,255,255,.12);
+    border-radius: 8px;
+    font-size: 17px;
+  }
+  .header .sub {
+    font-size: 12px; font-weight: 400;
+    opacity: .6; margin-top: 5px;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .header .sub .dot-divider { width: 3px; height: 3px; border-radius: 50%; background: rgba(255,255,255,.3); }
+  #statusText {
+    display: inline-flex; align-items: center; gap: 4px;
+    opacity: .8;
+  }
+  #statusText::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #22c55e;
+    display: inline-block;
+    animation: pulse-dot 2s infinite;
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .4; }
+  }
+
+  /* ═══════════════════════ 模式栏 ═══════════════════════ */
+  .mode-bar {
+    flex-shrink: 0;
+    display: flex;
+    gap: 4px;
+    padding: 10px 16px 0;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .mode-bar::-webkit-scrollbar { display: none; }
+  .mode-bar .tag {
+    padding: 5px 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    user-select: none;
+    transition: all .2s cubic-bezier(.4,0,.2,1);
+    font-size: 12px; font-weight: 500;
+    color: var(--text-muted);
+    white-space: nowrap;
+    border: none;
+    background: transparent;
+    position: relative;
+  }
+  .mode-bar .tag:hover { color: var(--text-secondary); background: var(--bg); }
+  .mode-bar .tag.active {
+    color: var(--primary);
+    background: var(--primary-light);
+  }
+  .mode-bar .tag.local-tag.active {
+    color: var(--orange);
+    background: var(--orange-light);
+  }
+  .mode-bar .tag.ai-tag.active::after,
+  .mode-bar .tag.local-tag.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: 50%;
+    transform: translateX(-50%);
+    width: 60%; height: 2px;
+    border-radius: 2px 2px 0 0;
+  }
+  .mode-bar .tag.ai-tag.active::after { background: var(--primary); }
+  .mode-bar .tag.local-tag.active::after { background: var(--orange); }
+  .mode-bar .spacer { flex: 1; }
+  .mode-bar .status-text {
+    font-size: 11px; color: var(--text-muted);
+    display: flex; align-items: center; gap: 4px;
+    padding: 0 4px;
+    white-space: nowrap;
+  }
+
+  /* ═══════════════════════ 聊天区域 ═══════════════════════ */
+  .chat-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scroll-behavior: smooth;
+  }
+
+  /* 空白欢迎 */
+  .welcome {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 20px;
+    animation: fadeIn .5s ease;
+  }
+  .welcome .icon {
+    width: 72px; height: 72px;
+    background: linear-gradient(135deg, var(--primary-light), #dbeafe);
+    border-radius: 24px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 16px var(--primary-glow);
+  }
+  .welcome h2 { font-size: 17px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+  .welcome p { font-size: 13px; color: var(--text-muted); line-height: 1.7; max-width: 280px; }
+  .welcome .suggestions {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    justify-content: center;
+    margin-top: 20px;
+    max-width: 360px;
+  }
+  .welcome .suggestions .chip {
+    padding: 6px 14px;
+    border-radius: var(--radius-full);
+    background: var(--card);
+    border: 1px solid var(--border);
+    font-size: 12px; color: var(--text-secondary);
+    cursor: pointer;
+    transition: all .2s;
+    user-select: none;
+  }
+  .welcome .suggestions .chip:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-light);
+    transform: translateY(-1px);
+  }
+
+  /* ═══════════════════════ 消息气泡 ═══════════════════════ */
+  .msg { max-width: 88%; animation: msgIn .3s cubic-bezier(.16,1,.3,1); }
+  @keyframes msgIn {
+    from { opacity: 0; transform: translateY(10px) scale(.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .msg.user {
+    align-self: flex-end;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 18px 18px 4px 18px;
+    font-size: 15px; line-height: 1.6;
+    box-shadow: 0 2px 8px var(--primary-glow);
+  }
+
+  .msg.bot {
+    align-self: flex-start;
+    background: var(--card);
+    padding: 14px 16px;
+    border-radius: 18px 18px 18px 4px;
+    font-size: 15px; line-height: 1.7;
+    box-shadow: var(--shadow);
+  }
+  .msg.bot .label {
+    font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .4px;
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 5px;
+    color: var(--primary);
+  }
+  .msg.bot .label.local { color: var(--orange); }
+  .msg.bot .content { color: var(--text); }
+  .msg.bot .content p { margin-bottom: 6px; }
+  .msg.bot .content p:last-child { margin-bottom: 0; }
+
+  /* 来源卡片 */
+  .sources-wrap { margin-top: 10px; }
+  .sources-toggle {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px; color: var(--text-muted);
+    cursor: pointer; user-select: none;
+    padding: 4px 0;
+    transition: color .2s;
+    background: none; border: none;
+  }
+  .sources-toggle:hover { color: var(--text-secondary); }
+  .sources-toggle .arrow {
+    display: inline-block;
+    transition: transform .2s;
+    font-size: 10px;
+  }
+  .sources-toggle .arrow.open { transform: rotate(90deg); }
+  .sources-body { display: none; margin-top: 8px; }
+  .sources-body.open { display: block; }
+  .src-item {
+    padding: 10px 12px;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    margin-bottom: 6px;
+    font-size: 12px; line-height: 1.6;
+    color: var(--text-secondary);
+    border-left: 3px solid var(--primary);
+    transition: background .2s;
+  }
+  .src-item:hover { background: #e9edf2; }
+  .src-item.local-item { border-left-color: var(--orange); }
+  .src-item .meta { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
+  .src-item .page {
+    font-weight: 600;
+    color: var(--primary);
+    font-size: 11px;
+  }
+  .src-item.local-item .page { color: var(--orange); }
+  .src-item .score {
+    font-size: 11px; color: var(--text-muted);
+  }
+  .src-item .score-bar {
+    display: inline-block;
+    height: 4px; border-radius: 2px;
+    background: var(--border);
+    vertical-align: middle;
+    margin-right: 4px;
+    overflow: hidden;
+    width: 40px;
+  }
+  .src-item .score-bar .fill {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--primary), #818cf8);
+    transition: width .5s ease;
+  }
+  .src-item.local-item .score-bar .fill {
+    background: linear-gradient(90deg, var(--orange), #fbbf24);
+  }
+
+  /* ═══════════════════════ 加载中 ═══════════════════════ */
+  .loading {
+    align-self: flex-start;
+    background: var(--card);
+    padding: 14px 20px;
+    border-radius: 18px 18px 18px 4px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-muted);
+    font-size: 13px;
+    animation: msgIn .3s ease;
+  }
+  .loading .dots { display: flex; gap: 4px; }
+  .loading .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--primary);
+    display: inline-block;
+    animation: dotBounce 1.4s infinite;
+  }
+  .loading .dot:nth-child(2) { animation-delay: .2s; }
+  .loading .dot:nth-child(3) { animation-delay: .4s; }
+  @keyframes dotBounce {
+    0%, 80%, 100% { transform: scale(.6); opacity: .3; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+
+  /* ═══════════════════════ 输入栏 ═══════════════════════ */
+  .input-bar {
+    flex-shrink: 0;
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px 16px;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+  }
+  .input-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    background: var(--bg);
+    border-radius: var(--radius-full);
+    border: 1.5px solid var(--border);
+    transition: all .2s;
+    padding-left: 16px;
+  }
+  .input-wrap:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-glow);
+  }
+  .input-wrap input {
+    flex: 1;
+    padding: 10px 0;
+    border: none;
+    background: transparent;
+    font-size: 15px;
+    outline: none;
+    color: var(--text);
+  }
+  .input-wrap input::placeholder { color: var(--text-muted); }
+  .input-bar button {
+    width: 42px; height: 42px;
+    border: none;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+    transition: all .2s;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 8px var(--primary-glow);
+  }
+  .input-bar button:hover { transform: scale(1.05); box-shadow: 0 4px 14px var(--primary-glow); }
+  .input-bar button:active { transform: scale(.95); }
+  .input-bar button:disabled {
+    background: var(--border);
+    box-shadow: none;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* ═══════════════════════ 弹窗 ═══════════════════════ */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(15,23,42,.5);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 100;
+    align-items: center; justify-content: center;
+    animation: overlayIn .2s ease;
+  }
+  @keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal-overlay.show { display: flex; }
+
+  .modal {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 28px 24px 24px;
+    width: 90%;
+    max-width: 380px;
+    box-shadow: var(--shadow-lg);
+    animation: modalIn .3s cubic-bezier(.16,1,.3,1);
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(.92) translateY(12px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .modal h2 {
+    font-size: 18px; font-weight: 700;
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .modal p { font-size: 13px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 16px; }
+  .modal input {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    margin-bottom: 14px;
+    transition: all .2s;
+    color: var(--text);
+    background: var(--bg);
+  }
+  .modal input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); outline: none; }
+  .modal .btn-row { display: flex; gap: 8px; }
+  .modal .btn-row button {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 600;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .modal .btn-primary { background: var(--primary); color: #fff; }
+  .modal .btn-primary:hover { background: var(--primary-dark); }
+  .modal .btn-secondary { background: var(--bg); color: var(--text); }
+  .modal .btn-secondary:hover { background: var(--border); }
+  #keyStatus { font-size: 12px; margin-top: 8px; color: var(--text-muted); }
+
+  /* QR 弹窗专属 */
+  #qrContainer {
+    margin: 12px auto;
+    min-height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #qrContainer img {
+    width: 200px; height: 200px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,.1);
+    padding: 12px;
+    background: #fff;
+    image-rendering: pixelated;
+  }
+  #qrUrl {
+    font-size: 12px; color: var(--text-muted);
+    word-break: break-all;
+    margin-top: -4px;
+  }
+  .qr-btn-group { display: flex; gap: 6px; margin-top: 14px; justify-content: center; }
+  .qr-btn-group button {
+    padding: 7px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-full);
+    background: var(--card);
+    font-size: 12px; font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all .2s;
+    white-space: nowrap;
+  }
+  .qr-btn-group button:hover { border-color: var(--primary); color: var(--primary); }
+  .qr-btn-group button.active {
+    background: var(--primary-light);
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+  .qr-btn-group .close-btn {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .qr-btn-group .close-btn:hover { background: var(--primary-dark); }
+
+  /* IP 选择按钮 */
+  .qr-ip-btn {
+    padding: 6px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-full);
+    background: var(--card);
+    font-size: 11px; font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all .2s;
+    white-space: nowrap;
+    font-family: monospace;
+  }
+  .qr-ip-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .qr-ip-btn.active {
+    background: var(--primary-light);
+    border-color: var(--primary);
+    color: var(--primary);
+    box-shadow: 0 0 0 2px var(--primary-glow);
+  }
+
+  /* ═══════════════════════ 响应式 ═══════════════════════ */
+  @media (min-width: 640px) {
+    body { max-width: 480px; margin: 0 auto; border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+    .header { border-radius: 0 0 0 0; }
+    .chat-area { padding: 20px; }
+    .msg { max-width: 80%; }
+  }
+  @media (max-width: 380px) {
+    .header h1 { font-size: 16px; }
+    .msg { max-width: 92%; }
+    .chat-area { padding: 14px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════ 顶部栏 ══════════ -->
+<div class="header">
+  <div class="header-content">
+    <h1><span class="logo">🧠</span> 智能问答</h1>
+    <div class="sub">
+      <span>神州信息 · 新员工入职指引</span>
+      <span class="dot-divider"></span>
+      <span id="statusText">加载中…</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 模式栏 ══════════ -->
+<div class="mode-bar">
+  <button class="tag ai-tag active" data-mode="ai" onclick="setMode('ai')">🔥 AI 回答</button>
+  <button class="tag local-tag" data-mode="local" onclick="setMode('local')">📋 原文检索</button>
+  <span class="spacer"></span>
+  <button class="tag" onclick="openQR()">📱 扫码</button>
+  <button class="tag" onclick="openSettings()">⚙️</button>
+  <span class="status-text" id="modeStatus">AI 模式</span>
+</div>
+
+<!-- ══════════ 聊天区域 ══════════ -->
+<div class="chat-area" id="chatArea">
+  <div class="welcome" id="welcome">
+    <div class="icon">🧠</div>
+    <h2>有什么想了解的？</h2>
+    <p>关于神州信息新员工入职的任何问题，都可以问我</p>
+    <div class="suggestions">
+      <span class="chip" onclick="quickAsk('考勤怎么打卡')">⏰ 考勤打卡</span>
+      <span class="chip" onclick="quickAsk('ITCODE 是什么')">🔑 ITCODE</span>
+      <span class="chip" onclick="quickAsk('VPN 怎么连接')">🔒 VPN 连接</span>
+      <span class="chip" onclick="quickAsk('企业微信怎么用')">💬 企业微信</span>
+      <span class="chip" onclick="quickAsk('报销流程是什么')">💰 报销流程</span>
+      <span class="chip" onclick="quickAsk('HRBP 是谁')">👤 HRBP</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 输入栏 ══════════ -->
+<div class="input-bar">
+  <div class="input-wrap">
+    <input id="queryInput" type="text" placeholder="输入你的问题…" onkeydown="if(event.key==='Enter') send()">
+  </div>
+  <button id="sendBtn" onclick="send()">➤</button>
+</div>
+
+<!-- ══════════ 设置弹窗 ══════════ -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <h2>⚙️ 设置</h2>
+    <p>输入 <strong>DeepSeek API Key</strong> 开启 AI 智能回答。<br>
+    可在 <a href="https://platform.deepseek.com" target="_blank" style="color:var(--primary);">platform.deepseek.com</a> 获取。</p>
+    <input id="apiKeyInput" type="password" placeholder="sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+    <div class="btn-row">
+      <button class="btn-primary" onclick="saveKey()">保存</button>
+      <button class="btn-secondary" onclick="closeSettings()">取消</button>
+    </div>
+    <p id="keyStatus"></p>
+  </div>
+</div>
+
+<!-- ══════════ QR 弹窗 ══════════ -->
+<div class="modal-overlay" id="qrModal">
+  <div class="modal" style="text-align:center;">
+    <h2 style="justify-content:center;">📱 扫码访问</h2>
+    <p style="margin-bottom:8px;">用手机扫一扫，在手机上使用问答系统</p>
+    <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">
+      ⚠️ 手机需要连 <strong>同一个 WiFi</strong> 才能访问局域网地址
+    </p>
+    <div id="qrContainer">
+      <div class="loading" id="qrLoading" style="align-self:center;">
+        <span>生成中</span>
+        <span class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span>
+      </div>
+    </div>
+    <p id="qrUrl" style="margin-top:8px;"></p>
+    <div id="qrNetworkSelect" style="margin-top:12px;"></div>
+    <div class="qr-btn-group" style="margin-top:12px;flex-wrap:wrap;">
+      <button onclick="switchQR('lan')" id="qrLanBtn" class="active">📡 局域网</button>
+      <button onclick="switchQR('local')" id="qrLocalBtn">💻 本机</button>
+      <button onclick="toggleNgrok()" id="qrNgrokBtn">🌐 公网</button>
+      <button onclick="closeQR()" class="close-btn">关闭</button>
+    </div>
+    <p id="qrHint" style="font-size:11px;color:var(--text-muted);margin-top:10px;"></p>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════ 状态
+let currentMode = 'ai';
+let hasApiKey = false;
+let isSending = false;
+
+// ═══════════════════════════════════════════ 初始化
+async function init() {
+  try {
+    const r = await fetch('/api/status');
+    const data = await r.json();
+    hasApiKey = data.has_api_key;
+    document.getElementById('statusText').innerHTML = hasApiKey ? '🔥 AI 已就绪' : '📋 本地模式';
+    if (!hasApiKey) setMode('local');
+  } catch(e) {
+    document.getElementById('statusText').innerHTML = '⚠️ 连接失败';
+  }
+}
+init();
+
+// ═══════════════════════════════════════════ 模式切换
+function setMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-bar .tag.active').forEach(t => t.classList.remove('active'));
+  document.querySelector(`.mode-bar .${mode}-tag`).classList.add('active');
+  document.getElementById('modeStatus').textContent = mode === 'ai' ? '🔥 AI 回答' : '📋 原文检索';
+  document.getElementById('queryInput').focus();
+}
+
+// ═══════════════════════════════════════════ 快捷提问
+function quickAsk(text) {
+  document.getElementById('queryInput').value = text;
+  send();
+}
+
+// ═══════════════════════════════════════════ 发送
+async function send() {
+  const input = document.getElementById('queryInput');
+  const query = input.value.trim();
+  if (!query || isSending) return;
+
+  // 移除欢迎页
+  const welcome = document.getElementById('welcome');
+  if (welcome) welcome.style.display = 'none';
+
+  addMessage(query, 'user');
+  input.value = '';
+  isSending = true;
+  document.getElementById('sendBtn').disabled = true;
+
+  const loadingEl = addLoading();
+
+  try {
+    const r = await fetch('/api/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query, mode: currentMode }),
+    });
+    const data = await r.json();
+    loadingEl.remove();
+
+    if (data.mode === 'ai' && data.answer) {
+      addAIAnswer(data.answer, data.sources);
+    } else if (data.error && data.mode !== 'ai') {
+      addMessage('⚠️ ' + data.error, 'bot error');
+    } else {
+      addLocalResults(data.sources);
+    }
+  } catch(e) {
+    loadingEl.remove();
+    addMessage('⚠️ 网络错误，请检查服务是否运行', 'bot error');
+  }
+
+  isSending = false;
+  document.getElementById('sendBtn').disabled = false;
+  input.focus();
+}
+
+// ═══════════════════════════════════════════ UI 渲染
+
+function addMessage(text, cls) {
+  const chat = document.getElementById('chatArea');
+  const div = document.createElement('div');
+  div.className = `msg ${cls}`;
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  return div;
+}
+
+function addLoading() {
+  const chat = document.getElementById('chatArea');
+  const div = document.createElement('div');
+  div.className = 'loading';
+  div.innerHTML = '<span>思考中</span><span class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span>';
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  return div;
+}
+
+function addAIAnswer(answer, sources) {
+  const chat = document.getElementById('chatArea');
+  const div = document.createElement('div');
+  div.className = 'msg bot';
+
+  let html = '<div class="label">🔥 AI 回答</div>';
+  html += '<div class="content">' + formatAnswer(answer) + '</div>';
+
+  if (sources && sources.length > 0) {
+    html += '<div class="sources-wrap">';
+    html += '<button class="sources-toggle" onclick="toggleSources(this)">';
+    html += '<span class="arrow">▶</span> 📚 查看参考资料 (' + sources.length + ' 条)';
+    html += '</button>';
+    html += '<div class="sources-body">';
+    sources.forEach(s => {
+      html += '<div class="src-item">';
+      html += '<div class="meta"><span class="page">📄 第' + s.page + '页</span>';
+      if (s.score) {
+        const pct = (s.score * 100).toFixed(0);
+        html += '<span class="score-bar"><span class="fill" style="width:' + pct + '%"></span></span>';
+        html += '<span class="score">' + pct + '%</span>';
+      }
+      html += '</div>';
+      html += escapeHtml(s.text.substring(0, 120)) + '…';
+      html += '</div>';
+    });
+    html += '</div></div>';
+  }
+
+  div.innerHTML = html;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function addLocalResults(sources) {
+  if (!sources || sources.length === 0) {
+    return addMessage('😕 未找到匹配结果，试试换个关键词', 'bot');
+  }
+
+  const chat = document.getElementById('chatArea');
+  const div = document.createElement('div');
+  div.className = 'msg bot';
+
+  let html = '<div class="label local">📋 原文检索结果</div>';
+  html += '<div class="content">找到 <strong>' + sources.length + '</strong> 条相关段落：</div>';
+
+  sources.forEach((s, i) => {
+    const pct = (s.score * 100).toFixed(0);
+    html += '<div class="src-item local-item">';
+    html += '<div class="meta"><span class="page">' + (i+1) + '. 📄 第' + s.page + '页</span>';
+    html += '<span class="score-bar"><span class="fill" style="width:' + pct + '%"></span></span>';
+    html += '<span class="score">' + pct + '%</span>';
+    html += '</div>';
+    html += escapeHtml(s.text.substring(0, 220)) + '…';
+    html += '</div>';
+  });
+
+  div.innerHTML = html;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function toggleSources(btn) {
+  const body = btn.nextElementSibling;
+  const arrow = btn.querySelector('.arrow');
+  const isOpen = body.classList.toggle('open');
+  arrow.classList.toggle('open', isOpen);
+}
+
+// ═══════════════════════════════════════════ 设置弹窗
+
+function openSettings() {
+  document.getElementById('settingsModal').classList.add('show');
+  document.getElementById('apiKeyInput').value = '';
+  document.getElementById('keyStatus').textContent = hasApiKey ? '✅ 已配置 API Key' : '未配置 API Key，仅支持本地检索';
+}
+
+function closeSettings() {
+  document.getElementById('settingsModal').classList.remove('show');
+}
+
+async function saveKey() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  if (!key) { document.getElementById('keyStatus').textContent = '⚠️ 请输入 API Key'; return; }
+
+  try {
+    const r = await fetch('/api/key', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key }),
+    });
+    const data = await r.json();
+    if (data.status === 'ok') {
+      hasApiKey = true;
+      document.getElementById('keyStatus').textContent = '✅ 保存成功！已切换至 AI 模式';
+      document.getElementById('statusText').innerHTML = '🔥 AI 已就绪';
+      setMode('ai');
+      setTimeout(closeSettings, 1000);
+    } else {
+      document.getElementById('keyStatus').textContent = '⚠️ ' + (data.error || '保存失败');
+    }
+  } catch(e) {
+    document.getElementById('keyStatus').textContent = '⚠️ 网络错误';
+  }
+}
+
+// ═══════════════════════════════════════════ QR 码
+
+let currentQRMode = 'lan';
+let availableIPs = [];
+let selectedIP = '';
+let tunnelRunning = false;
+
+async function openQR() {
+  document.getElementById('qrModal').classList.add('show');
+  document.getElementById('qrContainer').innerHTML =
+    '<div class="loading" style="align-self:center;"><span>加载中</span>' +
+    '<span class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span></div>';
+  document.getElementById('qrUrl').textContent = '';
+  document.getElementById('qrNetworkSelect').innerHTML = '';
+  document.getElementById('qrHint').textContent = '';
+
+  // 获取可用 IP 列表
+  try {
+    const r = await fetch('/api/ips');
+    const data = await r.json();
+    availableIPs = data.ips || [];
+    tunnelRunning = data.tunnel_running || false;
+
+    // 更新公网按钮状态
+    const tunnelBtn = document.getElementById('qrNgrokBtn');
+    if (tunnelRunning) {
+      tunnelBtn.textContent = '🌐 ' + data.tunnel_url;
+      tunnelBtn.style.borderColor = '#22c55e';
+      tunnelBtn.style.color = '#22c55e';
+    } else {
+      tunnelBtn.textContent = '🌐 公网';
+      tunnelBtn.style.borderColor = '';
+      tunnelBtn.style.color = '';
+    }
+
+    if (tunnelRunning) {
+      switchQR('tunnel');
+    } else if (availableIPs.length > 0) {
+      selectedIP = availableIPs[0];
+      switchQR('lan');
+    } else {
+      switchQR('local');
+    }
+  } catch(e) {
+    switchQR('lan');
+  }
+}
+
+function closeQR() {
+  document.getElementById('qrModal').classList.remove('show');
+}
+
+async function fetchQR(mode) {
+  currentQRMode = mode;
+  document.getElementById('qrContainer').innerHTML =
+    '<div class="loading" style="align-self:center;"><span>生成中</span>' +
+    '<span class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span></div>';
+  document.getElementById('qrUrl').textContent = '';
+  document.getElementById('qrNetworkSelect').innerHTML = '';
+  document.getElementById('qrHint').textContent = '';
+
+  try {
+    let url = '/api/qrcode?mode=' + mode;
+    if (mode === 'lan' && selectedIP) {
+      url += '&ip=' + encodeURIComponent(selectedIP);
+    }
+    const r = await fetch(url);
+    const data = await r.json();
+
+    if (data.error) {
+      document.getElementById('qrContainer').innerHTML = '<p style="color:#d93025;">⚠️ ' + data.error + '</p>';
+      return;
+    }
+
+    document.getElementById('qrContainer').innerHTML =
+      '<img src="' + data.qr_base64 + '" alt="QR Code">';
+    document.getElementById('qrUrl').textContent = '🔗 ' + data.url;
+
+    // 更新按钮状态
+    document.querySelectorAll('#qrLanBtn, #qrLocalBtn, #qrNgrokBtn').forEach(b => b.classList.remove('active'));
+    if (mode === 'lan') document.getElementById('qrLanBtn').classList.add('active');
+    else if (mode === 'local') document.getElementById('qrLocalBtn').classList.add('active');
+    else if (mode === 'tunnel') document.getElementById('qrNgrokBtn').classList.add('active');
+
+    // 局域网模式显示 IP 选择器
+    if (mode === 'lan' && availableIPs.length > 1) {
+      let html = '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">';
+      availableIPs.forEach(ip => {
+        const active = ip === selectedIP ? 'active' : '';
+        html += '<button class="qr-ip-btn ' + active + '" onclick="selectQRIP(\'' + ip + '\')">📡 ' + ip + '</button>';
+      });
+      html += '</div>';
+      document.getElementById('qrNetworkSelect').innerHTML = html;
+    }
+
+    // 提示信息
+    if (mode === 'lan') {
+      document.getElementById('qrHint').textContent =
+        '💡 如果扫不出来：检查手机是否连了你的热点 WiFi；或点击「🌐 公网」生成外网地址';
+    } else if (mode === 'tunnel') {
+      document.getElementById('qrHint').textContent = '🌐 公网地址，任何网络都能访问，直接扫码即可';
+    }
+  } catch(e) {
+    document.getElementById('qrContainer').innerHTML = '<p style="color:#d93025;">⚠️ 生成失败</p>';
+  }
+}
+
+function switchQR(mode) { fetchQR(mode); }
+
+function selectQRIP(ip) {
+  selectedIP = ip;
+  // 更新按钮样式
+  document.querySelectorAll('.qr-ip-btn').forEach(b => {
+    b.classList.toggle('active', b.textContent.includes(ip));
+  });
+  fetchQR('lan');
+}
+
+let tunnelStarting = false;
+
+async function toggleNgrok() {
+  if (tunnelRunning) {
+    // 停止隧道
+    try {
+      await fetch('/api/tunnel/stop', { method: 'POST' });
+      tunnelRunning = false;
+      document.getElementById('qrNgrokBtn').textContent = '🌐 公网';
+      document.getElementById('qrNgrokBtn').style.borderColor = '';
+      document.getElementById('qrNgrokBtn').style.color = '';
+      switchQR('lan');
+    } catch(e) {}
+    return;
+  }
+
+  if (tunnelStarting) return;
+  tunnelStarting = true;
+  document.getElementById('qrNgrokBtn').textContent = '⏳ 启动中…';
+  document.getElementById('qrNgrokBtn').disabled = true;
+
+  try {
+    const r = await fetch('/api/tunnel/start', { method: 'POST' });
+    const data = await r.json();
+    if (data.status === 'ok') {
+      tunnelRunning = true;
+      const label = data.type === 'localrun' ? '🌐 公网(SSH)' : '🌐 公网';
+      document.getElementById('qrNgrokBtn').textContent = label;
+      document.getElementById('qrNgrokBtn').style.borderColor = '#22c55e';
+      document.getElementById('qrNgrokBtn').style.color = '#22c55e';
+      switchQR('tunnel');
+    } else {
+      alert('⚠️ ' + data.message);
+      document.getElementById('qrNgrokBtn').textContent = '🌐 公网';
+    }
+  } catch(e) {
+    alert('⚠️ 启动失败');
+    document.getElementById('qrNgrokBtn').textContent = '🌐 公网';
+  }
+
+  tunnelStarting = false;
+  document.getElementById('qrNgrokBtn').disabled = false;
+}
+
+// ═══════════════════════════════════════════ 工具
+
+function escapeHtml(str) {
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+function formatAnswer(text) {
+  // 按换行分段，每段用 p 包裹
+  return text.split('\n')
+    .filter(p => p.trim())
+    .map(p => '<p>' + escapeHtml(p.trim()) + '</p>')
+    .join('');
+}
+</script>
+</body>
+</html>
